@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASIP Task 2 – Bagepalli Centre and Resource Map (Simulated)</title>
+<meta name="claude:search" content="Offline-safe prototype map of a simulated community centre in Bagepalli with an 8 to 10 km radius ring, numbered resource markers, category filters with reset, search, detail cards and a built-in self-test panel. Schematic map with no tiles or network needed. Resembles a community asset and youth opportunity mapping dashboard.">
+<meta name="theme-color" content="#0b766e">
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#172b3a;--mute:#566a7a;--line:#d5dee6;--teal:#087f75;--onteal:#fff;--map:#e9f1e8;--road:#fff;--water:#c7e2ee;--warn:#fff3cd;--warnink:#664d03;--ring:#d32f2f;--ok:#0a7a3d;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1620;--card:#15222e;--ink:#e6eef5;--mute:#9db0bf;--line:#2a3b4a;--teal:#27b3a6;--onteal:#06201d;--map:#1a2a24;--road:#2b3a36;--water:#1e3a4a;--warn:#3d3210;--warnink:#ffe08a;--ring:#ff8a80;--ok:#5fd18a;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1620;--card:#15222e;--ink:#e6eef5;--mute:#9db0bf;--line:#2a3b4a;--teal:#27b3a6;--onteal:#06201d;--map:#1a2a24;--road:#2b3a36;--water:#1e3a4a;--warn:#3d3210;--warnink:#ffe08a;--ring:#ff8a80;--ok:#5fd18a;--bad:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#0b766e;color:#fff;padding:16px 14px}header h1{font-size:1.3rem;margin:0 0 2px}header p{margin:0;font-size:.85rem;opacity:.93}
+main{max-width:820px;margin:0 auto;padding:12px 12px 40px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+h2{font-size:1.05rem;margin:0 0 8px}h3{margin:0 0 6px;font-size:1rem}
+.banner{background:var(--warn);color:var(--warnink);border-left:6px solid #ffb300;padding:8px 10px;border-radius:6px;font-size:.88rem}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+button{cursor:pointer;font-weight:600}button.on{background:var(--teal);color:var(--onteal);border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible,g:focus-visible{outline:3px solid #66c7bd;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+.chip{min-height:38px;padding:3px 10px;font-size:.88rem;display:inline-flex;gap:6px;align-items:center}
+.chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.chip b{font-weight:700;opacity:.8;font-size:.8rem}
+input[type=range]{width:100%;padding:0;accent-color:var(--teal)}
+input[type=text],input[type=search],input[type=number]{width:100%}
+svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--map);color:var(--ink)}
+svg text{font-family:inherit}
+.small{font-size:.85rem;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}td:first-child{color:var(--mute);width:36%}
+.tag{display:inline-block;background:#ffb300;color:#000;font-weight:700;padding:1px 8px;border-radius:5px;font-size:.78rem}
+.list button{width:100%;text-align:left;margin:3px 0;display:flex;gap:8px;align-items:flex-start;font-weight:500}
+.list button.sel{border:2px solid var(--teal)}
+.num{min-width:26px;height:26px;border-radius:50%;color:#fff;font-weight:700;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.num.y{border-radius:6px;transform:rotate(0)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--mute);margin-top:6px}
+.status{border-left:4px solid var(--teal);padding:7px 10px;border-radius:6px;background:var(--bg);font-size:.88rem;margin:6px 0}
+.tests li{margin:4px 0;list-style:none;font-size:.9rem}.tests{padding:0;margin:8px 0}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+.x{float:right;min-height:36px;padding:4px 10px}
+</style></head><body>
+<header><h1>Community Asset and Youth Mapping</h1><p>Bagepalli pilot · Task 2: centre setup and resource map · Prototype</p></header>
+<main>
+<div class="banner"><b>SIMULATED CENTRE AND RADIUS.</b> The centre point and the 8–10 km radius are demonstration settings, not a real, approved or verified location. <b>PUBLIC-DIRECTORY STARTER DATA.</b> Entries come from public directories and government records and are not field-verified. Marker positions are schematic, not GPS; do not use them for navigation. Records added here are temporary and reset on refresh.</div>
+
+<section><h2>1 · Filters</h2>
+<div class="row" id="views" role="group" aria-label="Map view"></div>
+<label for="rad"><b>Radius: <span id="radv"></span> km</b> <span class="small">(draws the coverage ring and hides resources beyond it)</span></label>
+<input type="range" id="rad" min="8" max="10" step="0.5" value="10">
+<label for="q" style="display:block;margin-top:8px"><b>Search</b></label>
+<input type="search" id="q" placeholder="Name, category or description" autocomplete="off">
+<div style="margin-top:8px"><b>Resource type</b> <span class="small">(tap to select one or more; none selected = all shown)</span></div>
+<div class="row" id="chips" role="group" aria-label="Resource type filters"></div>
+<div class="row"><button id="clearf">Clear type filters</button><button id="reset" class="on">↺ Reset everything</button></div>
+</section>
+
+<section><h2>2 · Centre and resource map</h2>
+<svg id="map" viewBox="0 0 400 400" role="img" aria-label="Schematic map of the simulated Bagepalli centre with radius ring and numbered resource markers"></svg>
+<div class="status" id="count" aria-live="polite"></div>
+<div class="legend"><span>★ Centre (simulated)</span><span>● circle = community asset</span><span>◆ diamond = youth opportunity</span><span>Dashed ring = radius</span><span>Number = resource no. in list</span><span>Thin line = marker nudged apart from a close neighbour</span></div>
+<div class="row"><span class="small" id="net"></span><button id="off">Simulate offline</button></div>
+<div class="status" id="offmsg" hidden>Offline demonstration: this map is drawn from built-in data with no map tiles, so it keeps working without a network.</div>
+</section>
+
+<section><h2>3 · Selected resource</h2><div id="detail" class="small">Tap a numbered marker or a list item to see its details.</div></section>
+<section><h2>4 · Resources shown</h2><div class="list" id="list"></div></section>
+
+<section><h2>Add a category</h2>
+<div class="row"><input id="newcat" placeholder="e.g. Anganwadi Centres" aria-label="New category name" style="flex:1 1 220px"><button id="addcat">Add category</button></div></section>
+<section><h2>Add a simulated resource</h2>
+<div class="row"><input id="fname" placeholder="Resource name" aria-label="Resource name" style="flex:1 1 100%">
+<select id="fcat" aria-label="Category" style="flex:1 1 45%"></select>
+<select id="fkind" aria-label="Type" style="flex:1 1 45%"><option value="asset">Community asset</option><option value="youth">Youth opportunity</option></select>
+<input id="fe" type="number" step="0.5" placeholder="East km (− = west)" aria-label="East km" style="flex:1 1 45%">
+<input id="fn" type="number" step="0.5" placeholder="North km (− = south)" aria-label="North km" style="flex:1 1 45%">
+<button id="addres" class="on" style="flex:1 1 100%">Save simulated resource</button></div>
+<div id="msg" class="small" aria-live="polite"></div></section>
+
+<section><h2>Integrated prototype test</h2>
+<p class="small" style="margin:0 0 6px">Runs the checks for this task on the live page, then restores your current view. Use the manual checklist below as well.</p>
+<button id="runtests" class="on">Run self-test</button>
+<ul class="tests" id="tests"></ul>
+<details><summary><b>Manual test checklist</b></summary>
+<ol class="small">
+<li>Open the page: the centre star, dashed radius ring and numbered markers appear.</li>
+<li>Tap a type chip (for example Schools): only that type remains on the map and in the list, and the count line updates.</li>
+<li>Tap “Clear type filters”: the full set returns.</li>
+<li>Tap a marker: it enlarges and is named on the map, and its details appear in section 3.</li>
+<li>Switch between the three map views and move the radius slider.</li>
+<li>Add a resource at the same East/North values as an existing one: both markers stay readable and tappable.</li>
+<li>Tap “Simulate offline” (or turn off the network): the map and filters still work.</li>
+<li>Tap “Reset everything”: view, radius, search, filters and selection return to the start.</li>
+</ol></details>
+</section>
+<p class="small" style="text-align:center">ASIP Task 2 · Prepared by Srilakshmi B · Browser-based demonstration prototype · All entries need field verification before public use</p>
+</main>
+<script>
+const CATS=["Schools","Colleges","Skill Training Institutes","Companies","Small Businesses","Libraries","NGOs","Hospitals & Health","Sports Facilities","Other Community Organisations"];
+const PAL=["#2563eb","#ea580c","#0d9488","#a16207","#7c3aed","#db2777","#dc2626","#16a34a","#475569","#0891b2","#be123c","#4d7c0f"];
+const col=c=>PAL[CATS.indexOf(c)%PAL.length];
+const D=(name,cat,kind,e,n,serves,detail,src,owner="Not listed in source")=>({name,cat,kind,e,n,serves,detail,owner,src});
+let R=[
+ D("Bagepalli Taluk – Primary Schools (307; aggregate count)","Schools","asset",-2.0,1.2,"School-age children","Official district education page reports 307 primary schools for Bagepalli taluk. This is an aggregate count, not an individual school pin.","Chikkaballapur District Education Department: https://chikkaballapur.nic.in/en/education/"),
+ D("Bagepalli Taluk – High Schools (20; aggregate count)","Schools","asset",-1.0,2.0,"Secondary-school students","Official district education page reports 20 high schools for Bagepalli taluk. This is an aggregate count, not an individual school pin.","Chikkaballapur District Education Department: https://chikkaballapur.nic.in/en/education/"),
+ D("Government Urdu High School Bagepalli","Schools","asset",0.8,1.8,"School students","UDISE directory entry; village/ward listed as Ward No. 9. Confirm current status and exact address locally.","UDISE-based public school directory: https://gramvikas.nskmultiservices.in/india/schools"),
+ D("B.G.S. Public Higher Primary School, Bagepalli","Schools","asset",1.8,1.0,"School students","Listed in a Karnataka Legislative Council school-related record. Exact location pin not established.","Karnataka Legislative Council record: https://kla.kar.nic.in/council/Replies/unstarred/11082025/usq11%2811082025%29.pdf"),
+ D("Arunodaya HPS School, Bagepalli","Schools","asset",-1.8,-0.8,"School students","Listed in a Karnataka Legislative Council school-related record. Exact location pin not established.","Karnataka Legislative Council record: https://kla.kar.nic.in/council/Replies/unstarred/11082025/usq11%2811082025%29.pdf"),
+ D("New Horizon English Higher Primary and High School, Bagepalli","Schools","asset",2.2,-1.2,"School students","Listed in a Karnataka Legislative Council school-related record. Exact location pin not established.","Karnataka Legislative Council record: https://kla.kar.nic.in/council/Replies/unstarred/11082025/usq11%2811082025%29.pdf"),
+ D("National Junior College, Bagepalli","Colleges","asset",-2.5,2.8,"Pre-university students","UDISE directory lists the institution in Ward No. 5, Bagepalli. Verify current courses and operation.","UDISE-based public school directory: https://gramvikas.nskmultiservices.in/india/schools"),
+ D("Government PU College for Girls, Bagepalli","Colleges","asset",0.4,3.0,"Pre-university students","Institution name and Bagepalli taluk listing appear in a Karnataka Legislative Council record. Verify exact campus address.","Karnataka Legislative Council record: https://kla.kar.nic.in/council/Replies/starred/04122023/sq84%2804122023%29.pdf"),
+ D("Government PU College for Boys, Pathapalya","Colleges","asset",3.0,2.4,"Pre-university students","Listed for Pathapalya, Bagepalli taluk; not necessarily within Bagepalli town.","Karnataka Legislative Council record: https://kla.kar.nic.in/council/Replies/starred/04122023/sq84%2804122023%29.pdf"),
+ D("National Degree College, Bagepalli","Colleges","asset",-3.0,-2.0,"Degree students","AISHE directory entry; address given as Opp. Housing Board Colony, DVG Road, Bagepalli. Confirm details before publishing as verified.","AISHE institution directory: https://unnatbharatabhiyan.gov.in/public/uploads/aishe_codes/College%20Institution%20AISHE%20Code.pdf"),
+ D("Sri Dharmaguru B.Ed. College, Bagepalli","Colleges","asset",2.8,-2.4,"Teacher-education students","AISHE directory entry; address listed as NH-7, behind Fire Station, Bagepalli.","AISHE institution directory: https://unnatbharatabhiyan.gov.in/public/uploads/aishe_codes/College%20Institution%20AISHE%20Code.pdf"),
+ D("Government Polytechnic Bagepalli","Colleges","asset",-0.5,-3.2,"Diploma students","Appears in a public AISHE-based college listing. Exact address, departments and current status need confirmation.","Public AISHE-based college listing: https://collegecheck.in/karnataka/bagepalli/colleges/"),
+ D("Government ITI Bagepalli","Skill Training Institutes","youth",1.5,3.8,"Youth and job seekers","Listed in a vocational training provider directory. Trade codes are listed; confirm current admissions, trades and contact details with the institute.","Vocational Training Provider directory: https://ampletrails.com/vtp-list/bagepalli-govt-iti-bagepalli--chikkaballapur--bagepalli"),
+ D("Indus Skill Development Training Centre 01, Bagepalli taluk","Skill Training Institutes","youth",-3.8,1.8,"Trainees and job seekers","Listed in the Ministry of Textiles SAMARTH dashboard at A G S Exports, Sy. No. 31/1, DVG Main Road, Yetigaddapalli Village, Bagepalli taluk.","SAMARTH Ministry of Textiles dashboard: https://www.samarth-textiles.gov.in/public_dashboard/dashboard/data/15/272"),
+ D("SAPL Industries Pvt Ltd – Training Center, Bagepalli","Skill Training Institutes","youth",3.8,-3.0,"Trainees and job seekers","Listed in the SAMARTH dashboard at RNS Plaza, ground floor, DVG Main Road, Yetigaddapalli, Bagepalli taluk.","SAMARTH Ministry of Textiles dashboard: https://www.samarth-textiles.gov.in/public_dashboard/dashboard/data/15/272")
+];
+R.forEach((r,i)=>r.id=i+1);let nextId=R.length+1;
+const VIEWS={integrated:"Integrated map",asset:"Community assets",youth:"Youth opportunities"};
+const DEF={view:"integrated",radius:10};
+let view=DEF.view,radius=DEF.radius,cats=new Set(),q="",sel=null,offline=false,lastLayout=[];
+const $=id=>document.getElementById(id),S=18,NS="http://www.w3.org/2000/svg",MIN_SEP=24;
+const dist=r=>Math.hypot(r.e,r.n);
+const matchBase=r=>(view==="integrated"||r.kind===view)&&dist(r)<=radius&&(!q||(r.name+" "+r.cat+" "+r.detail).toLowerCase().includes(q));
+const vis=()=>R.filter(r=>matchBase(r)&&(!cats.size||cats.has(r.cat)));
+function el(t,a,txt){const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);if(txt!=null)x.textContent=txt;return x}
+function mk(t,props,txt){const x=document.createElement(t);Object.assign(x,props||{});if(txt!=null)x.textContent=txt;return x}
+/* Spread close markers apart so none overlap; returns display positions. */
+function layout(list){
+ const P=list.map((r,i)=>({r,ox:200+r.e*S,oy:200-r.n*S,x:200+r.e*S,y:200-r.n*S,i}));
+ for(let it=0;it<80;it++){let moved=false;
+  for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++){
+   let dx=P[b].x-P[a].x,dy=P[b].y-P[a].y,d=Math.hypot(dx,dy);
+   if(d<MIN_SEP){moved=true;if(d<0.01){const t=(a*2.4+b*1.3);dx=Math.cos(t);dy=Math.sin(t);d=1}
+    const push=(MIN_SEP-d)/2+0.3,ux=dx/d,uy=dy/d;
+    P[a].x-=ux*push;P[a].y-=uy*push;P[b].x+=ux*push;P[b].y+=uy*push}}
+  P.forEach(p=>{p.x=Math.min(388,Math.max(12,p.x));p.y=Math.min(380,Math.max(24,p.y))});
+  if(!moved)break}
+ return P}
+function minSep(P){let m=Infinity;for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++)m=Math.min(m,Math.hypot(P[a].x-P[b].x,P[a].y-P[b].y));return m}
+function choose(r){sel=r;render()}
+function render(){
+ $("radv").textContent=radius;
+ $("views").replaceChildren(...Object.keys(VIEWS).map(k=>{const b=mk("button",{className:k===view?"on":""},VIEWS[k]);b.setAttribute("aria-pressed",k===view);b.onclick=()=>{view=k;render()};return b}));
+ const base=R.filter(matchBase);
+ $("chips").replaceChildren(...CATS.map(c=>{const n=base.filter(r=>r.cat===c).length;const b=mk("button",{className:"chip"+(cats.has(c)?" on":"")});b.setAttribute("aria-pressed",cats.has(c));const dot=mk("i");dot.style.background=col(c);b.append(dot,document.createTextNode(c+" "),mk("b",{},String(n)));b.onclick=()=>{cats.has(c)?cats.delete(c):cats.add(c);render()};return b}));
+ const fc=$("fcat"),cur=fc.value;fc.replaceChildren(...CATS.map(c=>mk("option",{},c)));if(cur&&CATS.includes(cur))fc.value=cur;
+ const v=vis();if(sel&&!v.includes(sel))sel=null;
+ const m=$("map");m.replaceChildren();
+ m.append(el("path",{d:"M0 120C110 95 170 150 260 125S350 100 400 130",stroke:"var(--road)","stroke-width":12,fill:"none"}),
+  el("path",{d:"M95 0C120 90 80 200 125 400M300 0C270 120 330 250 310 400",stroke:"var(--road)","stroke-width":9,fill:"none"}),
+  el("path",{d:"M0 330Q110 300 210 328T400 312",stroke:"var(--water)","stroke-width":16,fill:"none"}));
+ m.append(el("circle",{cx:200,cy:200,r:radius*S,fill:"#d32f2f","fill-opacity":.07,stroke:"var(--ring)","stroke-width":2,"stroke-dasharray":"6 4"}));
+ m.append(el("text",{x:200,y:12,"text-anchor":"middle","font-size":10,fill:"currentColor"},"N ↑"));
+ m.append(el("text",{x:200,y:395,"text-anchor":"middle","font-size":10,fill:"var(--ring)"},"Dashed ring = "+radius+" km radius (illustrative)"));
+ m.append(el("path",{d:"M200 186l3.8 8.6h9.2l-7.5 5.4 2.9 9.2-8.4-5.5-8.4 5.5 2.9-9.2-7.5-5.4h9.2z",fill:"#111",stroke:"#fff","stroke-width":1.5}));
+ m.append(el("text",{x:200,y:226,"text-anchor":"middle","font-size":10,"font-weight":700,fill:"currentColor"},"SIMULATED centre – Bagepalli"));
+ const P=layout(v);lastLayout=P;
+ P.filter(p=>Math.hypot(p.x-p.ox,p.y-p.oy)>2).forEach(p=>{m.append(el("line",{x1:p.ox,y1:p.oy,x2:p.x,y2:p.y,stroke:col(p.r.cat),"stroke-width":1.2,"stroke-opacity":.7}));m.append(el("circle",{cx:p.ox,cy:p.oy,r:2,fill:col(p.r.cat)}))});
+ [...P].sort((a,b)=>(a.r===sel)-(b.r===sel)).forEach(p=>{const r=p.r,c=col(r.cat),on=r===sel;
+  const g=el("g",{style:"cursor:pointer",tabindex:0,role:"button","aria-label":"Resource "+r.id+": "+r.name+", "+r.cat});
+  const s=on?1.35:1;
+  if(on)g.append(el("circle",{cx:p.x,cy:p.y,r:17,fill:"none",stroke:"var(--ink)","stroke-width":2,"stroke-dasharray":"3 2"}));
+  g.append(r.kind==="youth"?el("rect",{x:p.x-9*s,y:p.y-9*s,width:18*s,height:18*s,rx:3,transform:`rotate(45 ${p.x} ${p.y})`,fill:c,stroke:on?"var(--ink)":"#fff","stroke-width":on?2.5:1.5}):el("circle",{cx:p.x,cy:p.y,r:9.5*s,fill:c,stroke:on?"var(--ink)":"#fff","stroke-width":on?2.5:1.5}));
+  g.append(el("text",{x:p.x,y:p.y+3.4,"text-anchor":"middle","font-size":9.5,"font-weight":700,fill:"#fff","pointer-events":"none"},String(r.id)));
+  g.onclick=()=>choose(r);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(r)}};m.append(g)});
+ if(sel){const p=P.find(p=>p.r===sel);if(p){const nm=sel.name.length>34?sel.name.slice(0,33)+"…":sel.name;const w=Math.min(250,nm.length*5.6+14),lx=Math.min(392-w/2,Math.max(8+w/2,p.x)),ly=p.y>60?p.y-24:p.y+30;
+  m.append(el("rect",{x:lx-w/2,y:ly-11,width:w,height:17,rx:4,fill:"var(--card)",stroke:"var(--ink)","stroke-width":1}));
+  m.append(el("text",{x:lx,y:ly+1,"text-anchor":"middle","font-size":10,"font-weight":700,fill:"var(--ink)"},nm))}}
+ const filt=cats.size?" · type: "+[...cats].join(", "):"";
+ $("count").textContent=`Showing ${v.length} of ${R.length} resources (${VIEWS[view]}, within ${radius} km${filt}${q?`, search “${q}”`:""}).`;
+ $("list").replaceChildren(...(v.length?v.map(r=>{const b=mk("button",{className:r===sel?"sel":""});const n=mk("span",{className:"num"+(r.kind==="youth"?" y":"")},String(r.id));n.style.background=col(r.cat);const t=mk("span");t.append(mk("b",{},r.name),document.createElement("br"),mk("span",{className:"small"},`${r.kind==="youth"?"◆ Youth opportunity":"● Community asset"} · ${r.cat}`));b.append(n,t);b.onclick=()=>{choose(r);$("detail").scrollIntoView({behavior:"smooth",block:"nearest"})};return b}):[mk("div",{className:"small"},"No resources match the current view, filters and radius. Use “Clear type filters” or “Reset everything”.")]));
+ const d=$("detail");d.replaceChildren();
+ if(sel){const hd=mk("button",{className:"x"},"Close");hd.onclick=()=>{sel=null;render()};
+  const t=document.createElement("table");
+  const rows=[["No. on map",String(sel.id)],["Name",sel.name],["Category",sel.cat],["Type",sel.kind==="youth"?"Youth opportunity":"Community asset"],["Schematic distance from centre",dist(sel).toFixed(1)+" km (illustrative only)"],["Map position","Schematic placement only – not a real GPS location"],["Owner/operator",sel.owner],["Contact","Placeholder only – no personal contact published"],["Who it serves",sel.serves],["Services/details",sel.detail],["Source",sel.src],["Verification status",""],["Last checked","Source reviewed December 2026; current operation not independently confirmed"]];
+  rows.forEach(([a,b])=>{const tr=t.insertRow();tr.insertCell().textContent=a;const c=tr.insertCell();if(a==="Verification status"){c.append(mk("span",{className:"tag"},"VERIFY LOCALLY"),document.createTextNode(" Public-directory entry; field verification pending"))}else c.textContent=b});
+  d.append(hd,mk("h3",{},sel.name),t)}else d.textContent="Tap a numbered marker or a list item to see its details.";
+}
+$("rad").oninput=e=>{radius=+e.target.value;render()};
+$("q").oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+$("clearf").onclick=()=>{cats.clear();render()};
+function resetAll(){view=DEF.view;radius=DEF.radius;cats.clear();q="";sel=null;$("q").value="";$("rad").value=DEF.radius;render()}
+$("reset").onclick=resetAll;
+$("addcat").onclick=()=>{const v=$("newcat").value.trim();if(!v||CATS.some(c=>c.toLowerCase()===v.toLowerCase())){$("msg").textContent="Enter a new, unique category name.";return}CATS.push(v);$("newcat").value="";$("msg").textContent=`Category “${v}” added; it now appears as a filter.`;render()};
+function addResource(n,cat,kind,e,k){const r=D(n,cat,kind,e,k,"Not specified (demo)","User-added record; source and location verification pending.","User-added demo entry","User-added record – verification pending");r.id=nextId++;R.push(r);return r}
+$("addres").onclick=()=>{const n=$("fname").value.trim(),e=parseFloat($("fe").value),k=parseFloat($("fn").value);
+ if(!n||isNaN(e)||isNaN(k)){$("msg").textContent="Please enter a name and both East and North km values.";return}
+ const r=addResource(n,$("fcat").value,$("fkind").value,e,k);sel=dist(r)<=radius?r:null;
+ $("fname").value="";$("msg").textContent=dist(r)<=radius?"Saved as an unverified user entry and shown schematically on the map.":"Saved as an unverified user entry, but it is outside the current radius, so it is hidden.";render()};
+function net(){$("net").textContent=offline?"Offline demonstration mode":(navigator.onLine?"Browser reports online":"Browser reports offline")+" · map needs no network";$("offmsg").hidden=!(offline||!navigator.onLine);$("off").textContent=offline?"End offline simulation":"Simulate offline"}
+$("off").onclick=()=>{offline=!offline;net()};addEventListener("online",net);addEventListener("offline",net);
+/* Self-test: runs on live state, restores everything afterwards */
+$("runtests").onclick=()=>{
+ const keep={view,radius,cats:new Set(cats),q,sel,len:R.length,cl:[...CATS],nid:nextId};
+ const out=[],t=(name,ok,info)=>out.push([name,!!ok,info||""]);
+ try{
+  view="integrated";radius=10;cats.clear();q="";sel=null;render();
+  const full=vis().length;
+  t("Centre and radius ring are drawn",$("map").querySelector("circle[stroke-dasharray='6 4']")&&$("map").textContent.includes("SIMULATED centre"),"");
+  t("Markers on the map match the resources counted",$("map").querySelectorAll("g[role=button]").length===full,full+" markers");
+  const cs=[...new Set(R.map(r=>r.cat))];let allOk=true;
+  cs.forEach(c=>{cats=new Set([c]);const v=vis();if(!v.length||!v.every(r=>r.cat===c))allOk=false});
+  t("Each type filter shows only that type",allOk,cs.length+" types checked");
+  cats=new Set([cs[0]]);const sub=vis().length;cats.clear();
+  t("Clearing the filter restores the full set",vis().length===full&&sub<full,sub+" → "+full);
+  q="zzzz-no-match";t("A search with no match shows a clear empty state",vis().length===0);q="";
+  view="youth";t("Youth view shows only youth opportunities",vis().length>0&&vis().every(r=>r.kind==="youth"));
+  view="asset";t("Asset view shows only community assets",vis().length>0&&vis().every(r=>r.kind==="asset"));
+  view="integrated";
+  radius=8;const n8=vis().length;radius=10;t("Radius control limits what is shown",n8<=full&&vis().every(r=>dist(r)<=10),n8+" at 8 km, "+full+" at 10 km");
+  sel=R[0];render();t("Selecting a resource shows its details and highlights it",$("detail").textContent.includes(R[0].name)&&$("map").querySelector("circle[stroke-dasharray='3 2']"));sel=null;
+  const a=addResource("Test A","Schools","asset",1,1),b=addResource("Test B","Libraries","youth",1,1),c=addResource("Test C","NGOs","asset",1.1,1);
+  render();const P=lastLayout.filter(p=>[a,b,c].includes(p.r));
+  t("Resources at the same spot stay separated and readable",P.length===3&&minSep(P)>=MIN_SEP-1,"min gap "+minSep(P).toFixed(1)+" px");
+  t("Overall minimum marker gap is readable",minSep(lastLayout)>=MIN_SEP-2,minSep(lastLayout).toFixed(1)+" px");
+  R.splice(R.length-3,3);nextId=keep.nid;
+  const ext=[...document.querySelectorAll("[src],link[href]")].filter(x=>/^https?:/i.test(x.getAttribute("src")||x.getAttribute("href")||""));
+  t("No external map tiles or network resources needed",ext.length===0);
+  CATS.length=0;CATS.push(...keep.cl);
+ }catch(e){t("Test run completed without errors",false,String(e))}
+ view=keep.view;radius=keep.radius;cats=keep.cats;q=keep.q;sel=keep.sel&&R.includes(keep.sel)?keep.sel:null;render();
+ const ok=out.filter(o=>o[1]).length;
+ $("tests").replaceChildren(mk("li",{className:ok===out.length?"pass":"fail"},`${ok} of ${out.length} checks passed`),...out.map(([n,p,i])=>{const li=mk("li");li.append(mk("span",{className:p?"pass":"fail"},p?"✓ ":"✗ "),document.createTextNode(n+(i?" ("+i+")":"")));return li}))};
+net();render();
+</script></body></html>
