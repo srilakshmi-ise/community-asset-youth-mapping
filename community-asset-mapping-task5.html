@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Asset & Youth Mapping | ASIP Task 5</title>
+<meta name="claude:search" content="Community asset and youth mapping prototype with a schematic map, filters and demo Centre Team and Admin sign-ins. Users submit, review and approve community resources.">
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#0e1728;--border:#26354d;--text:#e7eefb;--muted:#9aa9c1;--blue:#2563eb;--blue2:#3b82f6;--yellow:#facc15;--green:#14b8a6;--orange:#f97316}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}
+header{padding:22px 18px 16px;max-width:1100px;margin:auto}h1{font-size:clamp(1.45rem,4vw,2.15rem);margin:0 0 6px}header p{margin:0;color:var(--muted)}.tag{display:inline-block;margin-top:12px;border:1px solid #66531d;background:#3a2f13;color:#f9df8a;border-radius:8px;padding:6px 10px;font-size:.82rem}
+main{max-width:1100px;margin:auto;padding:0 16px 35px;display:grid;grid-template-columns:1fr 1.2fr;gap:16px}.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;min-width:0}.card h2{font-size:1.15rem;margin:0 0 14px}.card h3{font-size:1rem;margin:18px 0 10px}label{display:block;color:var(--muted);font-size:.88rem;margin:10px 0 6px}input,select,button{font:inherit}input[type=text],input[type=number],select{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 12px}button{border:1px solid var(--border);background:#17243a;color:var(--text);border-radius:10px;padding:10px 13px;cursor:pointer}button:hover{filter:brightness(1.15)}button.primary{background:var(--blue);border-color:var(--blue)}button.active{background:var(--blue);border-color:var(--blue)}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.viewbuttons button{min-width:130px}.rangehead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 3px}.rangehead strong{font-size:1.05rem;color:#b9d7ff}input[type=range]{width:100%;accent-color:#60a5fa}.hint{font-size:.82rem;color:var(--muted)}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters button{font-size:.86rem;padding:8px 10px}.mapbox{background:#09111f;border:1px solid var(--border);border-radius:14px;padding:8px;overflow:hidden}.mapbox svg{width:100%;height:auto;display:block}.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin:10px 0}.legend span{display:flex;gap:6px;align-items:center}.dot{width:11px;height:11px;border-radius:50%;display:inline-block}.diamond{width:11px;height:11px;background:var(--green);transform:rotate(45deg);display:inline-block}.resource-list{display:grid;gap:8px;margin-top:10px}.resource{padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--panel2);text-align:left;width:100%}.resource small{color:var(--muted);display:block}.resource.selected{border-color:#60a5fa;background:#172a47}.detail{padding:12px;background:var(--panel2);border:1px solid var(--border);border-radius:11px;color:var(--muted);min-height:70px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid .full{grid-column:1/-1}.notice{font-size:.82rem;color:#f5d77c;background:#332b16;border:1px solid #5d4b1e;border-radius:10px;padding:10px;margin-top:12px}.stat{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.stat div{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:.86rem}.empty{color:var(--muted);padding:14px;text-align:center}.footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 16px 25px}
+@media(max-width:780px){main{grid-template-columns:1fr}.mapcard{order:1}.controlcard{order:2}.card{padding:15px}.formgrid{grid-template-columns:1fr 1fr}}
+.gapcard{border:1px solid var(--border);border-radius:11px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+.st{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:5px;border-radius:7px;font-size:.88rem}
+.st b{flex-shrink:0}
+.found{border:2px solid var(--green)}.norec{border:2px dashed var(--yellow);background:#332b16;color:#f9df8a}.none{border:2px solid #ef4444}
+#opps button,#oloc{min-height:44px}#olist button{display:block;width:100%;text-align:left;margin:5px 0}
+.wide{grid-column:1/-1;order:0}#centreview button,.fu button,.st button{min-height:44px}
+textarea,input[type=date]{width:100%;font:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:11px;color-scheme:dark}
+.fu{border:1px solid var(--border);border-radius:11px;padding:10px;margin-top:8px;overflow-wrap:anywhere}
+.yt td{padding:5px 8px;border-top:1px solid var(--border)}.yt{width:100%;border-collapse:collapse}
+.st{flex-wrap:wrap;align-items:center}
+.hit{border:2px solid #ef4444;background:#331d22}#lgap button{min-height:44px}
+[hidden]{display:none!important}#auth button,#auth select,#run{min-height:44px}#auth input{width:100%;min-height:44px}#amsg{font-weight:600}#amsg.ok{color:#5eead4}#amsg.bad{color:#fca5a5}.login{max-width:380px;border-top:4px solid var(--blue2)}.login.admin{border-top-color:var(--orange)}.public #lrows .fu>button,.public #gaps .st button{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Community Asset and Youth Mapping</h1>
+<p>ASIP prototype (integrated gap and follow-up flow) · Pilot area: Bagepalli · Future expansion: Chikkaballapur district</p>
+<div class="tag">⚠ DEMO DATA — centre and marker positions are illustrative, not verified GPS locations.</div>
+<button onclick="document.getElementById('opps').scrollIntoView()" style="display:block;margin-top:12px;min-height:44px">Find opportunities and reach gaps</button>
+</header>
+<main>
+<section class="card wide" id="auth"><div class="filters" id="abar"></div><p id="amsg" role="status"></p><div id="apanel"></div></section>
+<section class="card wide" id="tests" style="order:5"><h2>Prototype testing (ASIP Task 5)</h2><p class="hint">Runs 10 checks on temporary data, then restores your data and signs you out.</p><button class="primary" id="run">Run all tests</button><p id="tsum" role="status"></p><div id="tres"></div></section>
+<section class="card wide" id="centreview"><h2>Centre view</h2>
+<p id="net" class="hint" role="status"></p><p id="csum"></p>
+<div class="filters"><button data-go="lgap">Locality gap rule</button><button data-go="resourceList">Community resources</button><button data-go="youth">Youth information</button><button data-go="opps">Opportunity records</button><button data-go="incomplete">Incomplete records</button><button data-go="follow">Follow-ups</button></div></section>
+<section class="card wide" id="lgap"><h2>Locality gap rule (SIMULATED data)</h2>
+<p class="hint">Area-level sample figures, not real places. Highlighted only when both are true. “Nearby” means recorded as serving that locality; no distance is calculated. Programme reach is context only.</p>
+<label for="miny">Young people, at least</label><input type="number" id="miny" min="5" step="1" value="500">
+<label for="maxr">Nearby resources, at most</label><input type="number" id="maxr" min="0" step="1" value="3">
+<p id="lsum" role="status"></p><div id="lrows"></div>
+<details><summary style="min-height:44px">Add a sample locality or remove sample data</summary>
+<label for="gn">Name</label><input type="text" id="gn" maxlength="60"><label for="gy">Young people</label><input type="number" min="0" id="gy"><label for="gp">Programme reach (blank if unknown)</label><input type="number" min="0" id="gp"><label for="g0">Education resources</label><input type="number" min="0" step="1" id="g0"><label for="g1">Life Skills resources</label><input type="number" min="0" step="1" id="g1"><label for="g2">Vocational Training resources</label><input type="number" min="0" step="1" id="g2"><label for="g3">Internships resources</label><input type="number" min="0" step="1" id="g3"><label for="g4">Employment resources</label><input type="number" min="0" step="1" id="g4">
+<p><button id="gadd">Add locality</button> <button id="gclear">Remove sample data</button></p></details><p id="gmsg" class="hint" role="status"></p></section>
+<section class="card" id="youth" style="order:3"><h2>Youth information (SIMULATED counts)</h2>
+<p class="hint">Made-up numbers for testing. Counts below <b id="thr"></b> are hidden. No totals are shown, so hidden values cannot be worked out by subtraction.</p><div id="ytables"></div></section>
+<section class="card" id="incomplete" style="order:3"><h2>Incomplete records</h2><p class="hint">Opportunity records missing a locality, contact or date checked.</p><details><summary style="min-height:44px" id="isum"></summary><div id="ilist"></div></details></section>
+<section class="card" id="follow" style="order:3"><h2>Partnership tracker</h2><p class="hint">Use made-up entries only. Saved on this device; there is no server, so nothing is synced.</p><button id="psamples" style="min-height:44px">Load SAMPLE entries</button>
+<label for="ploc">Locality (optional)</label><select id="ploc"></select>
+<label for="popp">Opportunity category</label><select id="popp"></select>
+<label for="pname">Organisation or institution</label><input type="text" id="pname" maxlength="100">
+<label for="pdet">Opportunity offered and next action (no personal phone numbers or youth names)</label><textarea id="pdet" maxlength="300" rows="3"></textarea>
+<label for="pstat">Conversation status</label><select id="pstat"></select><label for="pdate">Reminder date</label><input type="date" id="pdate">
+<button class="primary" id="psave" style="width:100%;margin-top:10px;min-height:44px">Save entry</button><button id="pcancel" style="width:100%;margin-top:8px;min-height:44px" hidden>Cancel editing</button>
+<p id="pmsg" class="hint" role="status"></p><h3>Partnership list</h3><label for="pfilter">Show status</label><select id="pfilter"></select><p class="hint">Reminders are shown on this page only; no phone notification is sent.</p><div id="plist"></div></section>
+<section class="card controlcard">
+<h2>Centre setup & map controls</h2>
+<label for="centre">Centre location</label>
+<div class="row"><input id="centre" type="text" value="Bagepalli" aria-label="Centre location"><button class="primary" id="setCentre">Set centre</button></div>
+<p class="hint">This prototype uses a simulated centre. Entering a new name changes the label; it does not geocode a real address.</p>
+<h3>Map view</h3>
+<div class="row viewbuttons">
+<button data-view="asset">Community Asset Map</button>
+<button data-view="youth">Youth Opportunity Map</button>
+<button data-view="integrated" class="active">Integrated Map</button>
+</div>
+<div class="rangehead"><label for="radius">Selected radius</label><strong id="radiusText">10 km</strong></div>
+<input id="radius" type="range" min="8" max="10" step="1" value="10">
+<div class="hint">Choose a demonstration radius from 8 km to 10 km.</div>
+<h3>Category filters</h3>
+<div class="filters" id="filters"></div>
+<div class="row" style="margin-top:10px"><button id="reset">Reset filters</button><button id="allOn" class="primary">Show all</button></div>
+<div class="stat"><div>Resources visible: <b id="count">0</b></div><div>Radius: <b id="statRadius">10 km</b></div></div>
+<div class="notice">Public-directory starter names and counts are examples for a classroom prototype. Confirm real addresses, data and coverage before using this as a community service map.</div>
+</section>
+
+<section class="card mapcard">
+<h2>Illustrative map — not to scale</h2>
+<div class="mapbox">
+<svg id="map" viewBox="0 0 600 470" role="img" aria-label="Schematic map showing centre, radius boundary and resource markers">
+<rect width="600" height="470" fill="#09111f"/>
+<g stroke="#334155" stroke-width="1"><line x1="300" y1="15" x2="300" y2="455"/><line x1="15" y1="235" x2="585" y2="235"/></g>
+<text x="300" y="18" fill="#cbd5e1" text-anchor="middle" font-size="13">N ↑</text>
+<circle id="boundary" cx="300" cy="235" r="190" fill="#7c3aed" fill-opacity=".07" stroke="#ef4444" stroke-width="3" stroke-dasharray="8 7"/>
+<text id="boundaryLabel" x="300" y="455" text-anchor="middle" fill="#f87171" font-size="13">Dashed circle = 10 km radius (illustrative)</text>
+<g id="markers"></g>
+<text id="centreLabel" x="300" y="265" text-anchor="middle" fill="#cbd5e1" font-size="13">SIMULATED CENTRE – Bagepalli</text>
+<path d="M300 220 L305 231 L317 232 L308 240 L311 252 L300 246 L289 252 L292 240 L283 232 L295 231 Z" fill="#0b1220" stroke="#f8fafc" stroke-width="2"/>
+</svg>
+</div>
+<div class="legend"><span><i class="dot" style="background:#3b82f6"></i>Community asset</span><span><i class="diamond"></i>Youth opportunity</span><span>★ Centre</span></div>
+<p class="hint" id="mapSummary">Showing resources within selected radius. Marker positions are schematic only.</p>
+<h3>Resource details</h3><div class="detail" id="details">Select a marker or list item to view its details.</div>
+<h3>Resources shown</h3><div class="resource-list" id="resourceList"></div>
+</section>
+
+<section class="card" id="opps" style="order:3"><h2>Opportunity filters</h2>
+<p class="hint">Tap one or more. This covers all records; map radius and view do not change it.</p>
+<div class="filters" id="ochips"></div>
+<div class="filters" style="margin-top:8px"><button id="oall">Show all</button><button id="oclear">Clear</button></div>
+<label for="oloc">Locality</label><select id="oloc"></select>
+<label style="min-height:44px"><input type="checkbox" id="sample"> Show SAMPLE test data (not real)</label>
+<div id="ocount" class="hint" role="status"></div><div id="olist"></div></section>
+<section class="card" style="order:3"><h2>Reach gaps by locality – Bagepalli</h2>
+<p class="hint"><b>No record found</b>: this system has no information. It does not mean the opportunity is absent.<br><b>None exists</b>: shown only after a recorded check, with who checked and when.</p>
+<p id="gsum"></p><div id="gaps"></div></section>
+
+<section class="card" style="order:4">
+<h2>Add a new category</h2>
+<div class="row"><input id="newCategory" type="text" placeholder="e.g. Anganwadi Centres"><button class="primary" id="addCategory">Add category</button></div>
+<p class="hint">New categories are temporary and reset when the page is refreshed.</p>
+</section>
+<section class="card" style="order:4">
+<h2>Add a simulated resource</h2>
+<label for="resourceName">Resource name</label><input id="resourceName" type="text" placeholder="Resource name">
+<div class="formgrid">
+<div><label for="resourceCategory">Category</label><select id="resourceCategory"></select></div>
+<div><label for="resourceType">Resource type</label><select id="resourceType"><option value="Community asset">Community asset</option><option value="Youth opportunity">Youth opportunity</option></select></div>
+<div><label for="east">East position (km; negative = west)</label><input id="east" type="number" value="2" min="-10" max="10" step=".5"></div>
+<div><label for="north">North position (km; negative = south)</label><input id="north" type="number" value="1" min="-10" max="10" step=".5"></div>
+<div class="full"><label for="floc">Locality or ward (optional)</label><input id="floc" type="text"><label for="oin">Opportunity category</label><select id="oin"></select></div>
+<div class="full"><button class="primary" id="saveResource" style="width:100%">Save simulated resource</button></div>
+</div>
+<p class="hint">Admin only. Records are saved in this browser.</p>
+<div id="formMessage" class="hint" aria-live="polite"></div>
+</section>
+</main>
+<div class="footer">ASIP Task 5 demonstration prototype · Schematic only · Not for navigation or verified service coverage</div>
+<script>
+const categories=["Schools","Colleges","Skill Training Institutes","Companies","Small Businesses","Libraries","NGOs","Hospitals & Health","Sports Facilities","Other Community Organisations"];
+const initial=[
+{name:"Bagepalli Taluk – Primary Schools (307; aggregate count)",category:"Schools",type:"Community asset",x:-2.1,y:1.8},
+{name:"Bagepalli Taluk – High Schools (20; aggregate count)",category:"Schools",type:"Community asset",x:1.5,y:2.1},
+{name:"Government Urdu High School Bagepalli",category:"Schools",type:"Community asset",x:-1.4,y:-1.1},
+{name:"B.G.S. Public Higher Primary School, Bagepalli",category:"Schools",type:"Community asset",x:2.5,y:-2.1},
+{name:"Arunodaya HPS School, Bagepalli",category:"Schools",type:"Community asset",x:-2.8,y:-2.0},
+{name:"New Horizon English Higher Primary and High School, Bagepalli",category:"Schools",type:"Community asset",x:0.6,y:0.8},
+{name:"National Junior College, Bagepalli",category:"Colleges",type:"Community asset",x:0.5,y:2.8},
+{name:"Government PU College for Girls, Bagepalli",category:"Colleges",type:"Community asset",x:-0.9,y:1.0},
+{name:"Government PU College for Boys, Pathapalya",category:"Colleges",type:"Community asset",x:2.7,y:0.5},
+{name:"National Degree College, Bagepalli",category:"Colleges",type:"Community asset",x:-1.8,y:-2.8},
+{name:"Sri Dharmaguru B.Ed. College, Bagepalli",category:"Colleges",type:"Community asset",x:3.2,y:-1.4},
+{name:"Government Polytechnic Bagepalli",category:"Colleges",type:"Community asset",x:-3.3,y:0.4},
+{name:"Government ITI Bagepalli",category:"Skill Training Institutes",type:"Youth opportunity",x:1.1,y:-3.0},
+{name:"Indus Skill Development Training Centre 01, Bagepalli taluk",category:"Skill Training Institutes",type:"Youth opportunity",x:-3.5,y:2.0},
+{name:"SAPL Industries Pvt Ltd – Training Center, Bagepalli",category:"Skill Training Institutes",type:"Youth opportunity",x:3.7,y:2.5}
+];
+let resources=[...initial], selectedCats=new Set(categories), view="integrated", selected=-1, centre="Bagepalli", radius=10;
+const $=id=>document.getElementById(id);
+const OPPS=["Education","Life Skills","Vocational Training","Internships","Employment"];
+const NR="Locality not recorded";
+// Localities taken only from the text of each existing record
+const LOC={"Government Urdu":"Ward No. 9","National Junior":"Ward No. 5","National Degree":"Housing Board Colony, DVG Road","Sri Dharmaguru":"NH-7, behind Fire Station","Government PU College for Boys":"Pathapalya (taluk)","Indus Skill":"Yetigaddapalli (taluk)","SAPL":"Yetigaddapalli (taluk)","Bagepalli Taluk":"Taluk-wide totals"};
+resources.forEach(r=>{const k=Object.keys(LOC).find(k=>r.name.startsWith(k));r.loc=k?LOC[k]:NR;r.opp=["Schools","Colleges"].includes(r.category)?"Education":r.category==="Skill Training Institutes"?"Vocational Training":""});
+const S_A="SAMPLE Locality A",S_B="SAMPLE Locality B";
+const SAMPLE=OPPS.map(o=>({name:"SAMPLE "+o+" record (not real)",opp:o,loc:S_A,sample:true}));
+// "None exists" entries. Real ones need by, date. None has been verified for real localities.
+const NONE=[{loc:S_B,opp:"Internships",by:"SAMPLE verifier",date:"SAMPLE date",sample:true}];
+let oactive=new Set(OPPS),oloc="All",useSample=false;
+const opool=()=>resources.filter(r=>r.opp).concat(useSample?SAMPLE:[]);
+const olocs=()=>[...new Set(resources.map(r=>r.loc).concat(useSample?[S_A,S_B]:[]))];
+function status(loc,o){const n=opool().filter(r=>r.loc===loc&&r.opp===o).length;if(n)return["found",n+" record"+(n>1?"s":"")+" found"];
+ const x=NONE.find(z=>z.loc===loc&&z.opp===o&&z.by&&z.date&&(!z.sample||useSample));
+ return x?["none","None exists (verified by "+x.by+", "+x.date+")"]:["norec","No record found"]}
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+function renderOpps(){
+ $("ochips").replaceChildren(...OPPS.map(o=>{const on=oactive.has(o),b=mk("button",on?"active":"",(on?"✓ ":"")+o);b.setAttribute("aria-pressed",on);b.onclick=()=>{on?oactive.delete(o):oactive.add(o);renderOpps()};return b}));
+ const locs=olocs();if(!locs.includes(oloc))oloc="All";
+ $("oloc").replaceChildren(...["All",...locs].map(l=>new Option(l==="All"?"All localities":l,l)));$("oloc").value=oloc;
+ const shown=oloc==="All"?locs:[oloc],sel_=OPPS.filter(o=>oactive.has(o));
+ const m=opool().filter(r=>oactive.has(r.opp)&&shown.includes(r.loc));
+ $("ocount").textContent=sel_.length?m.length+" matching record(s). Public-directory and user entries are not field-verified.":"Select at least one category.";
+ const items=[];
+ sel_.forEach(o=>{const a=m.filter(r=>r.opp===o);items.push(mk("h2","",o+" ("+a.length+")"));
+  if(!a.length){const st=oloc==="All"?["norec","No record found"]:status(oloc,o);items.push(mk("div","st "+st[0],st[1]))}
+  a.forEach(r=>{const b=mk("button","",r.name+" · "+r.loc);b.onclick=()=>{if(r.sample){$("details").textContent=r.name+": made-up entry for testing only."}else{select(resources.indexOf(r))}$("details").scrollIntoView()};items.push(b)})});
+ $("olist").replaceChildren(...items);
+ let found=0,none=0,total=0;
+ $("gaps").replaceChildren(...shown.map(l=>{const c=mk("div","gapcard");let have=0;const rows=OPPS.map(o=>{const[k,t]=status(l,o);total++;if(k==="found"){found++;have++}if(k==="none")none++;const d=mk("div","st "+k);d.append(mk("b","",o),mk("span","",t));if(k==="norec"){const f=mk("button","","Add follow-up");f.setAttribute("aria-label","Add follow-up for "+o+" in "+l);f.onclick=()=>prefill(l,o);d.append(f)}return d});
+  c.append(mk("b","",l+" – "+have+" of 5 categories recorded"),...rows);return c}));
+ $("gsum").textContent=`Summary: ${shown.length} locality group(s), ${total} locality–category checks. Recorded: ${found}. No record found: ${total-found-none}. None exists (verified): ${none}.`;renderCentre();
+}
+$("oall").onclick=()=>{oactive=new Set(OPPS);renderOpps()};
+$("oclear").onclick=()=>{oactive.clear();renderOpps()};
+$("oloc").onchange=e=>{oloc=e.target.value;renderOpps()};
+$("sample").onchange=e=>{useSample=e.target.checked;renderOpps()};
+$("oin").replaceChildren(new Option("Not a youth-filter category",""),...OPPS.map(o=>new Option(o,o)));
+// PRIVACY: counts below MIN_COUNT are never written to the page. Change only here; keep it 5 or more for real data.
+const MIN_COUNT=5;
+// SIMULATED counts. Real data must be suppressed before it is put in any file sent to users.
+const YOUTH={[S_A]:[18,3,9,4,12],[S_B]:[7,5,0,2,6]};
+const shownCount=n=>n>=MIN_COUNT?String(n):"Count hidden for privacy";
+SAMPLE.forEach(r=>{r.contact="SAMPLE contact";r.checked="SAMPLE date"});
+SAMPLE.push({name:"SAMPLE incomplete record (not real)",opp:"Education",loc:S_A,sample:true});
+const KEY="bagepalli-followups";let follows=[],canStore=true;
+try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(x))follows=x}catch(e){canStore=false}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(follows));return canStore=true}catch(e){return canStore=false}}
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function prefill(l,o){$("ploc").value=l;$("popp").value=o;$("follow").scrollIntoView();$("pname").focus({preventScroll:true})}
+function renderCentre(){
+ const inc=opool().map(r=>({r,m:[r.loc===NR&&"locality",!r.contact&&"contact",!r.checked&&"date checked"].filter(Boolean)})).filter(x=>x.m.length);
+ $("isum").textContent=inc.length+" incomplete record(s) – tap to view";
+ $("ilist").replaceChildren(...inc.map(x=>mk("div","fu",x.r.name+" — missing: "+x.m.join(", "))));
+ const gaps=olocs().reduce((n,l)=>n+OPPS.filter(o=>status(l,o)[0]==="norec").length,0);
+ $("csum").textContent=`${resources.length} community resources · ${opool().length} opportunity records · ${gaps} gaps with no record found · ${inc.length} incomplete records · ${follows.filter(f=>!f.done).length} open follow-ups`+(useSample?" (includes SAMPLE data)":"");
+}
+const STAGES=["Identified","Contacted","In discussion","Partnered"];let editing=null;
+const syncText=()=>canStore?"Saved on this device only · Not synced":"Kept for this session only · Not saved · Not synced";
+function resetForm(){editing=null;["ploc","popp","pname","pdet","pdate"].forEach(i=>$(i).value="");$("pstat").value=STAGES[0];$("psave").textContent="Save entry";$("pcancel").hidden=true}
+function renderFollows(){
+ follows.forEach(f=>{if(!STAGES.includes(f.status))f.status=STAGES[0]});
+ const list=follows.filter(f=>!$("pfilter").value||f.status===$("pfilter").value).sort((a,b)=>a.done-b.done||a.date.localeCompare(b.date));
+ $("plist").replaceChildren(...(list.length?list.map(f=>{const c=mk("div","fu");const due=f.done?"Reminder done":f.date<today()?"Overdue":f.date===today()?"Due today":"Upcoming";
+  const sel=document.createElement("select");sel.setAttribute("aria-label","Status of "+f.partner);STAGES.forEach(x=>sel.add(new Option(x,x)));sel.value=f.status;
+  sel.onchange=()=>{f.status=sel.value;store();renderFollows();$("pmsg").textContent=f.partner+": status "+f.status+". "+syncText()};
+  c.append(mk("b","",f.partner),mk("div","",f.opp+(f.loc?" · "+f.loc:"")),mk("div","",f.details),sel,mk("div","","Follow-up: "+f.date+" – "+due),mk("div","hint",syncText()));
+  const btn=(t,fn)=>{const x=mk("button","",t);x.onclick=fn;c.append(x," ");return x};
+  btn("Edit",()=>{editing=f;if(f.loc&&![...$("ploc").options].some(o=>o.value===f.loc))$("ploc").add(new Option(f.loc,f.loc));$("ploc").value=f.loc;$("popp").value=f.opp;$("pname").value=f.partner;$("pdet").value=f.details;$("pstat").value=f.status;$("pdate").value=f.date;$("psave").textContent="Update entry";$("pcancel").hidden=false;$("pname").scrollIntoView({block:"center"})});
+  btn(f.done?"Reopen reminder":"Mark reminder done",()=>{f.done=!f.done;store();renderFollows()});
+  let armed=false;const x=btn("Delete",()=>{if(!armed){armed=true;x.textContent="Tap again to delete";return}follows.splice(follows.indexOf(f),1);if(editing===f)resetForm();store();renderFollows()});
+  return c}):[mk("div","empty",follows.length?"No entries with this status.":"No partnership entries yet.")]));
+ renderCentre();
+}
+function initCentre(){
+ $("thr").textContent=MIN_COUNT;
+ $("ytables").replaceChildren(...Object.entries(YOUTH).map(([l,v])=>{const box=mk("div","fu"),t=mk("table","yt");v.forEach((n,i)=>{const tr=t.insertRow();tr.insertCell().textContent=OPPS[i];tr.insertCell().textContent=shownCount(n)});box.append(mk("b","",l+" – youth interested"),t);return box}));
+ const locs=[...new Set(olocs().concat(S_A,S_B))];
+ $("ploc").replaceChildren(new Option("Choose locality",""),...locs.map(l=>new Option(l,l)));
+ $("popp").replaceChildren(new Option("Choose category",""),...OPPS.map(o=>new Option(o,o)));
+ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView());
+ const net=()=>$("net").textContent=navigator.onLine?"":"You are offline. This open page still works.";
+ addEventListener("online",net);addEventListener("offline",net);net();
+ STAGES.forEach(x=>$("pstat").add(new Option(x,x)));["All",...STAGES].forEach(x=>$("pfilter").add(new Option(x,x==="All"?"":x)));
+ $("pfilter").onchange=e=>{e.stopPropagation();renderFollows()};$("pcancel").onclick=()=>{resetForm();$("pmsg").textContent="Edit cancelled."};
+ $("psave").onclick=()=>{const f={loc:$("ploc").value,opp:$("popp").value,partner:$("pname").value.trim(),details:$("pdet").value.trim(),status:$("pstat").value,date:$("pdate").value};
+  const miss=[["organisation",f.partner],["category",f.opp],["opportunity offered",f.details],["follow-up date",f.date]].filter(x=>!x[1]).map(x=>x[0]);
+  if(miss.length){$("pmsg").textContent="Not saved. Please fill: "+miss.join(", ")+".";return}
+  const upd=editing;if(upd)Object.assign(upd,f);else follows.unshift({...f,done:false});store();resetForm();renderFollows();
+  $("pmsg").textContent=(upd?"Entry updated. ":"Entry added. ")+syncText()};
+ $("psamples").onclick=()=>{[["SAMPLE College","Internships","Sample internship places",0],["SAMPLE NGO","Life Skills","Sample weekend sessions",1],["SAMPLE Training Centre","Vocational Training","Sample tailoring course",2],["SAMPLE Employer","Employment","Sample job openings",3]].forEach(([partner,opp,details,i])=>{if(!follows.some(f=>f.partner===partner))follows.push({loc:"SAMPLE Locality A",opp,partner,details,status:STAGES[i],date:"2027-01-0"+(5+i),done:false})});store();renderFollows();$("pmsg").textContent="SAMPLE entries loaded. "+syncText()};
+ $("follow").addEventListener("input",()=>$("pmsg").textContent="");
+ renderFollows();
+}
+
+// name, youth, programme reach (null = unknown), resources in OPPS order (null = no record)
+let LG=[["SAMPLE Northfield",920,110,[1,null,1,null,null]],["SAMPLE Riverside",640,260,[2,1,2,1,1]],["SAMPLE Hill Ward",780,60,[2,null,null,null,null]],["SAMPLE Market Cross",310,90,[null,1,null,null,null]],["SAMPLE East Gate",560,200,[1,null,1,null,1]],["SAMPLE Lakeview",450,null,[2,1,2,null,null]],["SAMPLE Pilot Lane",3,2,[null,null,null,null,null]]].map(a=>({n:a[0],y:a[1],p:a[2],t:a[3],sample:true}));
+const figure=n=>n===null?"No record found":shownCount(n);
+function renderLG(){
+ const minY=Math.max(MIN_COUNT,Math.floor(+$("miny").value||500)),maxR=$("maxr").value===""?3:Math.max(0,+$("maxr").value);
+ const rows=LG.map(x=>{const res=x.t.reduce((a,b)=>a+(b||0),0),ok=x.y>=MIN_COUNT;return{...x,res,ok,gap:ok&&x.y>=minY&&res<=maxR}}).sort((a,b)=>b.gap-a.gap||a.n.localeCompare(b.n));
+ $("lsum").textContent=`${rows.filter(x=>x.gap).length} of ${rows.filter(x=>x.ok).length} assessed localities meet the rule (at least ${minY} young people and at most ${maxR} recorded resources). ${rows.filter(x=>!x.ok).length} not assessed for privacy.`;
+ $("lrows").replaceChildren(...rows.map(x=>{const c=mk("div","fu"+(x.gap?" hit":""));
+  c.append(mk("b","",x.n+(x.gap?" – ⚠ Meets gap rule":"")),mk("div","","Young people: "+figure(x.y)),mk("div","","Recorded resources: "+x.res),mk("div","","Programme reach: "+(x.ok?figure(x.p):"Count hidden for privacy")),
+  mk("div","hint",OPPS.map((o,i)=>o+": "+(x.t[i]?x.t[i]:"No record found")).join(" · ")),
+  mk("div","hint",!x.ok?"Not assessed: group is below the privacy threshold.":`Basis: young people ${x.y>=minY?"meets":"below"} ${minY}; resources ${x.res<=maxR?"within":"above"} limit of ${maxR}.`));
+  if(x.gap){const b=mk("button","","Add follow-up");b.onclick=()=>{if(![...$("ploc").options].some(o=>o.value===x.n))$("ploc").add(new Option(x.n,x.n));prefill(x.n,OPPS[Math.max(0,x.t.findIndex(v=>!v))])};c.append(b)}
+  return c}));
+}
+function initLG(){
+ $("miny").oninput=$("maxr").oninput=renderLG;
+ $("gadd").onclick=()=>{const num=i=>$(i).value===""?null:Number($(i).value),n=$("gn").value.trim(),y=num("gy"),p=num("gp"),t=[0,1,2,3,4].map(i=>num("g"+i));
+  if(!n||y===null){$("gmsg").textContent="Enter a name and the number of young people.";return}
+  if([y,p,...t].some(v=>v!==null&&(!Number.isInteger(v)||v<0))){$("gmsg").textContent="Use whole numbers of 0 or more.";return}
+  LG.push({n,y,p,t});["gn","gy","gp","g0","g1","g2","g3","g4"].forEach(i=>$(i).value="");$("gmsg").textContent=n+" added. It is lost on reload.";renderLG()};
+ $("gclear").onclick=()=>{LG=LG.filter(x=>!x.sample);$("gmsg").textContent="Sample rule data removed. Reload to restore.";renderLG()};
+ renderLG();
+}
+
+function renderFilters(){ $("filters").innerHTML="";categories.forEach(c=>{let b=document.createElement("button");b.textContent=c;b.className=selectedCats.has(c)?"active":"";b.onclick=()=>{selectedCats.has(c)?selectedCats.delete(c):selectedCats.add(c);renderFilters();render()};$("filters").append(b)});$("resourceCategory").innerHTML=categories.map(c=>`<option>${esc(c)}</option>`).join("");}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function visible(){return resources.filter(r=>selectedCats.has(r.category)&&(view==="integrated"||(view==="asset"&&r.type==="Community asset")||(view==="youth"&&r.type==="Youth opportunity"))&&Math.hypot(r.x,r.y)<=radius);}
+function render(){ $("radiusText").textContent=radius+" km";$("statRadius").textContent=radius+" km";$("boundaryLabel").textContent=`Dashed circle = ${radius} km radius (illustrative)`;$("centreLabel").textContent="SIMULATED CENTRE – "+centre;$("mapSummary").textContent=`Showing ${visible().length} of ${resources.length} resources (${view==="integrated"?"Integrated Map":view==="asset"?"Community Asset Map":"Youth Opportunity Map"}, within ${radius} km, selected categories).`; $("count").textContent=visible().length;
+let scale=19*radius; $("boundary").setAttribute("r",scale);let markerGroup=$("markers");markerGroup.innerHTML="";
+visible().forEach((r)=>{let idx=resources.indexOf(r),cx=300+r.x*19,cy=235-r.y*19;let g=document.createElementNS("http://www.w3.org/2000/svg","g");g.style.cursor="pointer";g.setAttribute("tabindex","0");g.setAttribute("aria-label",r.name);let shape;if(r.type==="Youth opportunity"){shape=document.createElementNS("http://www.w3.org/2000/svg","rect");shape.setAttribute("x",cx-9);shape.setAttribute("y",cy-9);shape.setAttribute("width",18);shape.setAttribute("height",18);shape.setAttribute("transform",`rotate(45 ${cx} ${cy})`);shape.setAttribute("fill","#14b8a6")}else{shape=document.createElementNS("http://www.w3.org/2000/svg","circle");shape.setAttribute("cx",cx);shape.setAttribute("cy",cy);shape.setAttribute("r",10);shape.setAttribute("fill","#3b82f6")}shape.setAttribute("stroke",idx===selected?"#fff":"#dbeafe");shape.setAttribute("stroke-width",idx===selected?4:2);g.append(shape);g.onclick=()=>select(idx);g.onkeydown=e=>{if(e.key==="Enter")select(idx)};markerGroup.append(g)});
+$("resourceList").innerHTML="";let v=visible();if(!v.length)$("resourceList").innerHTML='<div class="empty">No resources match these filters. Try Reset filters.</div>';v.forEach(r=>{let idx=resources.indexOf(r),b=document.createElement("button");b.className="resource"+(selected===idx?" selected":"");b.innerHTML=`• ${esc(r.name)}<small>${esc(r.category)} · ${esc(r.type)} · schematic marker</small>`;b.onclick=()=>select(idx);$("resourceList").append(b)});if(selected>=0&&!v.some(r=>resources.indexOf(r)===selected)){$("details").textContent="Selected resource is outside the current filters or radius."}}
+function select(i){selected=i;let r=resources[i];$("details").innerHTML=`<b style="color:var(--text)">${esc(r.name)}</b><br>Locality: ${esc(r.loc)}<br>Opportunity category: ${esc(r.opp||'Not assigned')}<br>Category: ${esc(r.category)}<br>Type: ${esc(r.type)}<br>Position: ${r.x} km east/west, ${r.y} km north/south of simulated centre<br><span class="hint">Illustrative position; not verified GPS.</span>`;render();}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===b));render()});
+$("radius").oninput=e=>{radius=+e.target.value;render()};$("setCentre").onclick=()=>{centre=$("centre").value.trim()||"Bagepalli";render();$("formMessage").textContent="Centre label updated. This demo does not look up real map coordinates.";};
+$("reset").onclick=()=>{selectedCats=new Set(categories);renderFilters();render()};$("allOn").onclick=()=>{selectedCats=new Set(categories);renderFilters();render()};
+$("addCategory").onclick=()=>{let c=$("newCategory").value.trim();if(!c){$("formMessage").textContent="Enter a category name first.";return}if(categories.some(x=>x.toLowerCase()===c.toLowerCase())){$("formMessage").textContent="That category already exists.";return}categories.push(c);selectedCats.add(c);$("newCategory").value="";renderFilters();render();$("formMessage").textContent="Category added for this session.";};
+$("saveResource").onclick=()=>{let name=$("resourceName").value.trim(),cat=$("resourceCategory").value,type=$("resourceType").value,x=+$("east").value,y=+$("north").value;if(!name){$("formMessage").textContent="Please enter a resource name.";return}if(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x,y)>10){$("formMessage").textContent="Enter valid positions within 10 km of the centre.";return}resources.push({name,category:cat,type,x,y,loc:$("floc").value.trim()||NR,opp:$("oin").value});$("floc").value="";selectedCats.add(cat);selected=resources.length-1;$("resourceName").value="";renderFilters();render();select(selected);$("formMessage").textContent="Simulated resource saved to the current page.";renderOpps();};
+renderFilters();render();renderOpps();initCentre();initLG();
+
+const USERS={"centre@demo.com":["Centre123","team"],"admin@demo.com":["Admin123","admin"]},ROLE={team:"Centre Team",admin:"Admin"},DKEY="bagepalli-task5";
+const fresh=()=>({pub:initial.map((r,i)=>({...r,id:"b"+i})),subs:[],cats:[],centre:"Bagepalli"});
+let DB=fresh(),role=null,testing=false,draft=null;
+try{const v=JSON.parse(localStorage.getItem(DKEY));if(v&&v.pub)DB=v}catch(e){}
+try{const v=sessionStorage.getItem(DKEY);if(ROLE[v])role=v}catch(e){}
+const save=()=>{if(testing)return;try{localStorage.setItem(DKEY,JSON.stringify(DB))}catch(e){}};
+const session=()=>{try{role?sessionStorage.setItem(DKEY,role):sessionStorage.removeItem(DKEY)}catch(e){}};
+const say=(t,ok=true)=>{$("amsg").textContent=t;$("amsg").className=ok?"ok":"bad"};
+const need=r=>{if(role===r)return true;say("Access denied: "+ROLE[r]+" sign-in required.",false);return false};
+function sync(){DB.cats.forEach(c=>{if(!categories.includes(c)){categories.push(c);selectedCats.add(c)}});resources=DB.pub.map(r=>({...r}));selected=-1;centre=DB.centre;$("centre").value=centre;$("details").textContent="Select a marker or list item to view its details.";renderFilters();render();renderOpps()}
+function go(h){history.replaceState(null,"","#"+h);route()}
+function login(email,pw,want){const u=USERS[email.trim().toLowerCase()];if(!u||u[0]!==pw||u[1]!==want){say("Sign-in failed: wrong email or password for "+ROLE[want]+".",false);return false}role=u[1];session();draft=null;go(role+"-dashboard");say("Signed in as "+ROLE[role]+".");return true}
+function logout(){role=null;draft=null;session();go("map");say("Signed out.")}
+function btn(t,fn,c){const b=mk("button",c,t);b.onclick=fn;return b}
+function field(box,label,val,type="text",opts){const l=mk("label","",label),e=document.createElement(opts?"select":"input");if(opts)opts.forEach(o=>e.add(new Option(o||"None",o)));else e.type=type;e.value=val;l.append(e);box.append(l);return e}
+function resForm(box,r,label,done){const n=field(box,"Resource name",r.name||""),c=field(box,"Category",r.category||categories[0],"",categories),t=field(box,"Type",r.type||"Community asset","",["Community asset","Youth opportunity"]),l=field(box,"Locality",r.loc||""),o=field(box,"Opportunity category",r.opp||"","",["",...OPPS]),x=field(box,"East km (negative = west)",r.x??1,"number"),y=field(box,"North km (negative = south)",r.y??1,"number");
+ box.append(btn(label,()=>{const v={name:n.value.trim(),category:c.value,type:t.value,loc:l.value.trim()||NR,opp:o.value,x:Number(x.value),y:Number(y.value)};if(!v.name||x.value===""||y.value===""||!(Math.hypot(v.x,v.y)<=10))return say("Not saved: enter a name and a position within 10 km.",false);done(v)},"primary"))}
+function submit(v,d){if(!need("team"))return;const old=d&&d.sid&&DB.subs.find(s=>s.id===d.sid);const s={...v,id:old?old.id:"s"+Date.now()+Math.random(),target:d?d.target:null,status:"Pending",note:""};old?Object.assign(old,s):DB.subs.unshift(s);save();draft=null;draw();say("Submitted for Admin verification: "+v.name+" (Pending).")}
+function decide(id,status,note=""){if(!need("admin"))return;const s=DB.subs.find(q=>q.id===id);if(!s||s.status!=="Pending")return;if(status==="Corrections needed"&&!note.trim())return say("Write what needs correcting first.",false);s.status=status;s.note=note.trim();if(status==="Approved"){const{name,category,type,loc,opp,x,y}=s,v={name,category,type,loc,opp,x,y,id:s.target||s.id},i=DB.pub.findIndex(p=>p.id===v.id);i<0?DB.pub.push(v):DB.pub[i]=v;selectedCats.add(category)}save();sync();draw();say(s.name+": "+status+".")}
+function draw(){
+ const p=$("apanel");p.replaceChildren();document.body.classList.toggle("public",!role);
+ document.querySelectorAll(".adm").forEach(e=>e.hidden=role!=="admin");$("follow").hidden=!role;document.querySelector('[data-go="follow"]').hidden=!role;
+ $("abar").replaceChildren(mk("b","",role?"Signed in: "+ROLE[role]:"Public view"),btn("Public map",()=>$("centreview").scrollIntoView()),...(role?[btn("My dashboard",()=>go(role+"-dashboard")),btn("Sign out",logout)]:[btn("Centre Team sign-in",()=>go("login-team")),btn("Admin sign-in",()=>go("login-admin"))]));
+ const h=location.hash.slice(1),m=h.match(/^login-(team|admin)$/);
+ if(m&&!role){const w=m[1],f=mk("div","fu login "+w);f.append(mk("h2","",ROLE[w]+" sign-in"));const u=field(f,"Email (username)","","email"),k=field(f,"Password","","password");k.onkeydown=e=>{if(e.key==="Enter")login(u.value,k.value,w)};f.append(mk("p","hint","Demo only: "+(w==="team"?"centre@demo.com / Centre123":"admin@demo.com / Admin123")),btn("Sign in",()=>login(u.value,k.value,w),"primary"));p.append(f);return}
+ if(!role||h!==role+"-dashboard")return;
+ p.append(mk("h2","",ROLE[role]+" dashboard"));
+ const card=(t,...a)=>{const c=mk("div","fu");c.append(mk("b","",t),...a.map(x=>typeof x==="string"?mk("div","",x):x));p.append(c);return c};
+ const count=s=>DB.subs.filter(q=>q.status===s).length;
+ card("Centre details","Centre: "+DB.centre+" (simulated) · Pilot: Bagepalli · District: Chikkaballapur",`${DB.pub.length} published · ${count("Pending")} pending · ${count("Approved")} approved · ${count("Rejected")} rejected`);
+ if(role==="team"){
+  const f=card(draft?"Edit and submit: "+draft.name:"Add a new resource");resForm(f,draft||{},"Submit for verification",v=>submit(v,draft));if(draft)f.append(" ",btn("Cancel",()=>{draft=null;draw()}));
+  p.append(mk("h3","","My submissions"));if(!DB.subs.length)p.append(mk("p","hint","No submissions yet. Use the form above."));
+  DB.subs.forEach(s=>{const c=card(s.name,"Status: "+s.status+(s.note?" · Admin note: "+s.note:""));if(s.status==="Corrections needed")c.append(btn("Correct and resubmit",()=>{draft={...s,sid:s.id};draw();$("apanel").scrollIntoView()}))})
+ }else{
+  p.append(mk("h3","","Pending review"));if(!count("Pending"))p.append(mk("p","hint","Nothing waiting for review."));
+  DB.subs.filter(s=>s.status==="Pending").forEach(s=>{const c=card(s.name,(s.target?"Edit to an existing resource":"New resource")+` · ${s.category} · ${s.type} · ${s.loc} · ${s.opp||"No opportunity category"} · position ${s.x}, ${s.y}`),n=field(c,"Correction note","");c.append(btn("Approve",()=>decide(s.id,"Approved"),"primary")," ",btn("Reject",()=>decide(s.id,"Rejected"))," ",btn("Request correction",()=>decide(s.id,"Corrections needed",n.value)))});
+  p.append(mk("h3","","All submissions"));DB.subs.forEach(s=>card(s.name,s.status+(s.note?" · "+s.note:"")))
+ }
+ const d=mk("details");d.append(mk("summary","",(role==="admin"?"Manage published resources":"Approved resources (suggest an edit)")+" – "+DB.pub.length));p.append(d);
+ DB.pub.forEach(r=>{const c=mk("div","fu");c.append(mk("div","",r.name));if(role==="team")c.append(btn("Edit",()=>{draft={...r,target:r.id};draw();$("apanel").scrollIntoView()}));else{let a=false;const x=btn("Remove",()=>{if(!need("admin"))return;if(!a){a=true;x.textContent="Tap again to remove";return}DB.pub=DB.pub.filter(q=>q.id!==r.id);save();sync();draw();say("Removed from public map.")});c.append(btn("Edit",()=>{c.replaceChildren();resForm(c,r,"Save and publish",v=>{if(!need("admin"))return;DB.pub=DB.pub.map(q=>q.id===r.id?{...v,id:r.id}:q);save();sync();draw();say("Public map updated.")})})," ",x)}d.append(c)})
+}
+function route(){const h=location.hash.slice(1),m=h.match(/^(team|admin)-dashboard$/);if(m&&role!==m[1]){history.replaceState(null,"",role?"#"+role+"-dashboard":"#login-"+m[1]);draw();return say("Access denied: "+ROLE[m[1]]+" sign-in required.",false)}draw()}
+addEventListener("hashchange",route);
+["#newCategory","#resourceName"].forEach(i=>document.querySelector(i).closest("section").classList.add("adm"));
+{const row=$("centre").parentElement;[row.previousElementSibling,row,row.nextElementSibling].forEach(e=>e.classList.add("adm"))}
+$("saveResource").onclick=()=>{if(!need("admin"))return;const x=+$("east").value,y=+$("north").value,name=$("resourceName").value.trim();if(!name||!(Math.hypot(x,y)<=10))return $("formMessage").textContent="Enter a name and a position within 10 km.";DB.pub.push({id:"a"+Date.now(),name,category:$("resourceCategory").value,type:$("resourceType").value,x,y,loc:$("floc").value.trim()||NR,opp:$("oin").value});save();sync();draw();$("resourceName").value="";$("formMessage").textContent="Published to the public map."};
+const addCat=$("addCategory").onclick;$("addCategory").onclick=()=>{if(!need("admin"))return;addCat();DB.cats=categories.slice(10);save();draw()};
+const setC=$("setCentre").onclick;$("setCentre").onclick=()=>{if(!need("admin"))return;setC();DB.centre=centre;save();draw()};
+function runTests(){
+ const keep=DB,out=[];testing=true;DB=fresh();role=null;go("map");
+ const on=n=>resources.some(r=>r.name===n),txt=()=>$("apanel").textContent,t=(name,fn)=>{let ok=false;try{ok=!!fn()}catch(e){}out.push([name,ok])};
+ const v=name=>({name,category:"Libraries",type:"Community asset",loc:"Test",opp:"",x:1,y:1}),id=n=>DB.subs.find(s=>s.name===n).id;
+ t("Centre Team sign-in works",()=>login("centre@demo.com","Centre123","team"));
+ t("Centre Team dashboard displays",()=>txt().includes("Centre Team dashboard"));
+ t("Centre Team cannot use Admin functions",()=>{submit(v("TEST A"));submit(v("TEST B"));decide(id("TEST A"),"Approved");go("admin-dashboard");return DB.subs.every(s=>s.status==="Pending")&&!txt().includes("Admin dashboard")});
+ t("Pending resources are hidden from public",()=>{logout();return !on("TEST A")&&!txt().includes("TEST A")});
+ t("Incorrect credentials are rejected",()=>!login("admin@demo.com","wrong","admin")&&role===null);
+ t("Admin sign-in works",()=>login("admin@demo.com","Admin123","admin"));
+ t("Admin dashboard displays",()=>txt().includes("Admin dashboard")&&txt().includes("Pending review"));
+ t("Admin can approve and reject",()=>{decide(id("TEST A"),"Approved");decide(id("TEST B"),"Rejected");return DB.subs.map(s=>s.status).sort().join()==="Approved,Rejected"});
+ t("Sign out blocks the dashboard",()=>{logout();go("admin-dashboard");return role===null&&!txt().includes("Admin dashboard")});
+ t("Approved shows on public map; rejected does not",()=>on("TEST A")&&!on("TEST B"));
+ DB=keep;role=null;session();testing=false;sync();go("map");
+ $("tres").replaceChildren(...out.map(([n,ok],i)=>mk("div","st "+(ok?"found":"hit"),`${i+1}. ${n} — ${ok?"PASS":"FAIL"}`)));$("tsum").textContent=out.filter(o=>o[1]).length+" of "+out.length+" tests passed.";say("Tests finished. Your data was restored.")}
+$("run").onclick=runTests;sync();route();
+</script>
+</body>
+</html>
