@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bagepalli Youth and Asset Map</title>
+<meta name="claude:search" content="A prototype web app for mapping community assets and youth opportunities in a sample Bagepalli centre. Users filter and edit simulated resources, enter area-level youth counts, view gaps and record partnership follow-ups.">
+<style>
+:root{--bg:#f2f6f4;--card:#fff;--ink:#14322b;--line:#c5d6cf;--acc:#0f6b57;--on:#fff;--warn:#a84300;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1d19;--card:#182b25;--ink:#e3f0eb;--line:#33504a;--acc:#63c7ac;--on:#08201a;--warn:#ffab70}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1d19;--card:#182b25;--ink:#e3f0eb;--line:#33504a;--acc:#63c7ac;--on:#08201a;--warn:#ffab70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:720px;margin:auto;padding:12px 16px}h1{font-size:1.4rem;margin:0}h2{font-size:1.2rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}nav a{white-space:nowrap;padding:6px 12px;border:1px solid var(--line);border-radius:20px;color:var(--ink);text-decoration:none}nav a[aria-current]{background:var(--acc);color:var(--on)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+input,select,button,.b{font:inherit;padding:9px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+button.p,.b{background:var(--acc);color:var(--on);border:0;display:inline-block;text-decoration:none}
+form{display:grid;gap:8px}label{display:grid;gap:2px}.f{display:flex;gap:8px;flex-wrap:wrap}.w{color:var(--warn)}
+</style></head><body>
+<header><h1>Bagepalli Youth and Asset Map</h1><div class="w">All entries are simulated. Do not enter personal details.</div><nav id="nav"></nav></header>
+<main id="m"></main>
+<script>
+const AREAS=["Sample Ward A","Sample Ward B","Sample Village C"],CATS=["School","College","Skill training","Library","Health","Sports","Business","NGO"],PAGES={centre:"1. Centre",resources:"2. Resources",youth:"3. Youth counts",gaps:"4. Gaps",followups:"5. Follow-ups",test:"Test checklist"};
+const r=(name,cat,type,area)=>({name,cat,type,area});
+const seed=()=>({res:[r("Demo High School","School","Asset",AREAS[0]),r("Demo Public Library","Library","Asset",AREAS[0]),r("Demo Health Centre","Health","Asset",AREAS[1]),r("Demo Tailoring Course","Skill training","Opportunity",AREAS[0]),r("Demo Shop Apprenticeship","Business","Opportunity",AREAS[1])],youth:{},fu:[],tests:{}});
+let S=seed();try{S=JSON.parse(localStorage.getItem("yam"))||S}catch(e){}
+let F={area:"",cat:"",type:""},edit=-1,note="",pre="";
+const save=()=>{try{localStorage.setItem("yam",JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const opts=(a,v,all)=>(all?`<option value="">${all}</option>`:"")+a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
+const sel=(n,l,a,v)=>`<label>${l}<select name="${n}">${opts(a,v)}</select></label>`;
+const next=(p,t)=>`<p><a class="b" href="#${p}">${t}</a></p>`;
+const total=a=>(S.youth[a]||[]).reduce((s,n)=>s+n,0);
+const V={
+centre:()=>`<h2>Sample centre: Bagepalli</h2><div class="c">A demonstration youth centre covering three made-up areas. It is not a real or approved service location. Future scope: Chikkaballapur and Bengaluru Rural.<p>${S.res.length} resources, ${Object.keys(S.youth).length} of 3 areas counted, ${S.fu.length} follow-ups</p></div>${next("resources","Open sample centre")}`,
+resources:()=>{const e=S.res[edit]||r("",CATS[0],"Asset",AREAS[0]);
+const list=S.res.map((x,i)=>[x,i]).filter(([x])=>Object.keys(F).every(k=>!F[k]||x[k]===F[k]));
+return `<h2>Resources</h2><div class="f">${[["area",AREAS,"All areas"],["cat",CATS,"All categories"],["type",["Asset","Opportunity"],"All types"]].map(([k,a,l])=>`<select data-f="${k}" aria-label="${l}">${opts(a,F[k],l)}</select>`).join("")}</div>
+${map(list)}${list.map(([x,i])=>`<div class="c"><b>${esc(x.name)}</b><br>${x.type}, ${x.cat}, ${x.area}<br><button data-e="${i}">Edit</button></div>`).join("")||'<p class="c">No resources match. Change a filter or add one below.</p>'}
+<form id="res" class="c"><b>${edit<0?"Add a simulated resource":"Update resource"}</b><label>Name<input name="name" required pattern=".*\\S.*" maxlength="60" value="${esc(e.name)}"></label>${sel("cat","Category",CATS,e.cat)}${sel("type","Type",["Asset","Opportunity"],e.type)}${sel("area","Area",AREAS,e.area)}<button class="p">Save resource</button></form>${next("youth","Enter youth counts")}`},
+youth:()=>`<h2>Area-level youth counts</h2>${AREAS.map((a,i)=>{const y=S.youth[a]||[];return `<form class="c youth" data-a="${i}"><b>${a}</b>${["15–18","19–24","25–29"].map((g,j)=>`<label>Age ${g}<input type="number" name="g${j}" min="0" max="100000" step="1" required value="${y[j]??""}"></label>`).join("")}<button class="p">Save counts</button></form>`}).join("")}${next("gaps","View gaps and opportunities")}`,
+gaps:()=>`<h2>Gaps and opportunities</h2>${AREAS.map(a=>{const x=S.res.filter(q=>q.area===a),o=x.filter(q=>q.type==="Opportunity"),miss=CATS.filter(c=>!x.some(q=>q.cat===c));
+return `<div class="c"><b>${a}</b><br>${S.youth[a]?`${total(a)} youth, opportunity count: ${o.length}${o.length?`, about ${Math.ceil(total(a)/o.length)} youth per opportunity`:total(a)?' <b class="w">(no local opportunity)</b>':""}`:'Youth count not entered. <a href="#youth">Add it</a>'}<br>Opportunities: ${o.map(q=>esc(q.name)).join(", ")||"none"}<br>Not mapped: ${miss.join(", ")||"none"}<br><button data-p="${a}">Record follow-up</button></div>`}).join("")}<p>A category that is not mapped may still exist. Check locally.</p>${next("followups","Go to follow-ups")}`,
+followups:()=>`<h2>Partnership follow-ups</h2><form id="fu" class="c">${sel("area","Area",AREAS,pre)}<label>Partner resource<select name="partner">${opts(S.res.map(q=>esc(q.name)))}</select></label>${sel("action","Next action",["Call partner","Visit","Propose training session","Confirm details"])}<label>Follow-up date<input type="date" name="date" required></label><button class="p">Record follow-up</button></form>${S.fu.map((f,i)=>`<div class="c"><b>${f.partner}</b><br>${f.action}, ${f.area}, ${f.date}<br><button data-d="${i}">${f.done?"Done ✓":"Mark done"}</button></div>`).join("")||"<p>No follow-ups yet. Record the first one above.</p>"}${next("test","Open test checklist")}`,
+test:()=>`<h2>Integrated prototype test</h2>${["Open the sample centre","View and filter resources","Add a resource","Update a resource","Enter area-level youth counts","View gaps and opportunities","Record a follow-up","No broken link or missing screen"].map((t,i)=>`<label class="c f"><input type="checkbox" data-t="${i}" ${S.tests[i]?"checked":""}>${t}</label>`).join("")}<p>${Object.values(S.tests).filter(Boolean).length} of 8 passed</p><button id="reset">Reset demo data</button>`};
+const map=list=>{const at=[[110,110],[290,140],[180,285]],n=[0,0,0];return `<div class="c"><svg viewBox="0 0 400 400" width="100%" role="group" aria-label="Schematic resource map" fill="currentColor"><circle cx="200" cy="200" r="190" fill="none" stroke="currentColor" stroke-dasharray="6 4"/>${AREAS.map((a,i)=>`<text x="${at[i][0]}" y="${at[i][1]-40}" text-anchor="middle" font-size="14">${a}</text>`).join("")}${list.map(([x,i])=>{const a=AREAS.indexOf(x.area),k=n[a]++,cx=at[a][0]-40+(k%4)*27,cy=at[a][1]-15+Math.floor(k/4)*27;return `<g data-m="${i}" tabindex="0" role="button" aria-label="${esc(x.name)}" style="cursor:pointer;color:var(${x.type==="Asset"?"--acc":"--warn"})"><circle cx="${cx}" cy="${cy}" r="13" fill="transparent"/>${x.type==="Asset"?`<circle cx="${cx}" cy="${cy}" r="9"/>`:`<path d="M${cx} ${cy-11}l11 11-11 11-11-11z"/>`}</g>`}).join("")}</svg><div>● community asset, ◆ youth opportunity. Simulated 10 km radius, not to scale.</div><p id="info" role="status">Tap a marker for details.</p></div>`};
+const $=document.getElementById("m");let cur="";
+function draw(){const h=location.hash.slice(1),p=V[h]?h:"centre";
+document.getElementById("nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<a href="#${k}"${k===p?' aria-current="page"':""}>${v}</a>`).join("");
+$.innerHTML=`<p role="status">${note}</p>`+V[p]();note="";if(p!==cur)scrollTo(0,0);cur=p}
+onhashchange=draw;
+$.onchange=e=>{const d=e.target.dataset;if(d.f){F[d.f]=e.target.value;draw()}if(d.t){S.tests[d.t]=e.target.checked;save();draw()}};
+const pick=g=>{const x=S.res[g.dataset.m];document.getElementById("info").textContent=`${x.name}: ${x.type}, ${x.cat}, ${x.area}`};
+$.onkeydown=e=>{const g=e.target.closest("[data-m]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(g)}};
+$.onclick=e=>{const g=e.target.closest("[data-m]");if(g)return pick(g);const t=e.target,d=t.dataset;if(d.e){edit=+d.e;draw();document.getElementById("res").scrollIntoView()}else if(d.d){S.fu[d.d].done=!S.fu[d.d].done;save();draw()}else if(d.p){pre=d.p;location.hash="followups"}else if(t.id==="reset"){if(t.dataset.ok){S=seed();edit=-1;save();draw()}else{t.dataset.ok=1;t.textContent="Tap again to erase all entries"}}};
+$.onsubmit=e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.id==="res"){d.name=d.name.trim();edit<0?S.res.push(d):S.res[edit]=d;edit=-1;F={area:"",cat:"",type:""};note="Resource saved."}
+else if(f.id==="fu"){d.partner=esc(d.partner);S.fu.push(d);note="Follow-up recorded."}
+else{S.youth[AREAS[f.dataset.a]]=[+d.g0,+d.g1,+d.g2];note="Counts saved."}
+save();draw();scrollTo(0,0)};
+draw();
+</script></body></html>
