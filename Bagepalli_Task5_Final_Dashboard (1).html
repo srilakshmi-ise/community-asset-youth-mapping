@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bagepalli youth and community asset dashboard</title>
+<meta name="claude:search" content="A dashboard prototype for community asset and youth mapping in Bagepalli using simulated data. It shows resource counts, locality youth counts with small-group suppression, data gaps and an anonymous CSV download.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#142b2c;--mute:#526768;--line:#cfdcda;--teal:#0b6e69;--on:#fff;--warn:#fff0c2;--wink:#5c4100}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1b1c;--card:#172728;--ink:#e7f1ef;--mute:#9fb6b4;--line:#2d4445;--teal:#5cc9bd;--on:#08201e;--warn:#43350c;--wink:#ffe39a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1b1c;--card:#172728;--ink:#e7f1ef;--mute:#9fb6b4;--line:#2d4445;--teal:#5cc9bd;--on:#08201e;--warn:#43350c;--wink:#ffe39a}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}
+h1{font-size:1.7rem;line-height:1.2;margin:8px 0;font-weight:800}h2{font-size:1.1rem;margin:28px 0 8px}
+.sub{color:var(--mute);margin:0}
+.note{background:var(--warn);color:var(--wink);padding:10px 14px;border-radius:6px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-block:2px solid var(--teal);margin:16px 0}
+.stats div{padding:10px 4px}.stats b{display:block;font-size:1.8rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}button.main,button[aria-pressed=true]{background:var(--teal);color:var(--on);border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.bar{display:grid;grid-template-columns:minmax(0,11em) 1fr 2em;gap:8px;align-items:center;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--teal);border-radius:2px}
+.scroll{overflow-x:auto}.test-pass{font-weight:700}.test-fail{font-weight:700;color:#b42318}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>Bagepalli youth and community asset dashboard</h1>
+<p class="sub">Sample centre, Bagepalli, Chikkaballapur district, Karnataka</p>
+<p class="note"><strong>Simulated data.</strong> All places, resources and counts here are invented for demonstration. None of it is field-verified.</p>
+<div class="box">
+<strong>Youth count suppression</strong><p class="sub">Use only a minimum group size agreed by authorised centre staff. This prototype does not decide the threshold for the centre.</p>
+<div class="row"><label for="k">Staff-agreed minimum group size</label><input id="k" type="number" min="2" step="1" style="width:6em"><button id="apply" class="main">Apply threshold</button><button id="clear">Clear</button></div>
+<div id="kmsg" class="note" role="status"></div>
+</div>
+<div class="row"><button id="dl" class="main">Download CSV</button><span id="dlmsg" role="status"></span></div>
+<div class="stats" id="stats"></div>
+<h2>Resources by category</h2><div class="box" id="chart"></div>
+<h2>Youth counts by locality</h2><div class="box"><div id="ychart"></div><div class="scroll" id="youth"></div></div>
+<h2>Data and resource gaps</h2><div class="box scroll" id="gaps"></div>
+<h2>Mapped resources</h2><div class="row" id="filters"></div><div class="box scroll" id="records"></div>
+<h2>Prototype checks</h2><div class="row"><button id="test" class="main">Run checks</button><button id="clearTests">Clear results</button></div><div id="results" role="status" aria-live="polite"></div><p class="sub" id="testSummary"></p>
+</main>
+<script id="core">
+const CATS=["School","College","Health centre","Library","Skill centre","Employment opportunity"];
+const LOCS=["Sample Locality A","Sample Locality B","Sample Locality C","Sample Locality D","Sample Locality E"];
+// Aggregates only. Never add individual youth records to this file.
+const YOUTH={"Sample Locality A":64,"Sample Locality B":41,"Sample Locality C":27,"Sample Locality D":4,"Sample Locality E":null};
+// [category index, locality index, opening hours or "" when missing]
+const RES=[[0,0,"9–4"],[0,1,"9–4"],[0,2,""],[0,3,"9–4"],[1,0,"9–5"],[2,0,"24 hours"],[2,2,""],[3,1,"10–6"],[4,0,""],[5,1,"Not applicable"],[5,0,""]]
+.map((r,i)=>({id:"SIM-"+String(i+1).padStart(2,"0"),category:CATS[r[0]],locality:LOCS[r[1]],hours:r[2],name:"Sample "+CATS[r[0]].toLowerCase()+" "+(i+1)}));
+const validK=k=>Number.isInteger(k)&&k>=2;
+function youthRows(k){return LOCS.map(l=>{const n=YOUTH[l];
+ if(n===null)return{locality:l,count:null,status:"No data collected"};
+ if(!validK(k))return{locality:l,count:null,status:"Withheld: threshold not confirmed"};
+ return n>=k?{locality:l,count:n,status:"Shown"}:{locality:l,count:null,status:"Suppressed: below minimum"};});}
+const catCounts=()=>CATS.map(c=>({category:c,count:RES.filter(r=>r.category===c).length}));
+function gapRows(){const g=[];
+ LOCS.forEach(l=>{const miss=CATS.filter(c=>!RES.some(r=>r.locality===l&&r.category===c));
+  if(miss.length)g.push({locality:l,gap:"No mapped resource",detail:miss.join("; ")});
+  if(YOUTH[l]===null)g.push({locality:l,gap:"Youth data missing",detail:"Not yet collected"});});
+ RES.filter(r=>!r.hours).forEach(r=>g.push({locality:r.locality,gap:"Opening hours missing",detail:r.name}));
+ return g;}
+function buildCSV(k){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const rows=[["section","locality","item","value","status"],
+ ["notice","","SIMULATED DATA - not field-verified","",""],
+ ["notice","","No individual youth records or direct identifiers are included","",""],
+ ["threshold","","Staff-agreed minimum group size",validK(k)?k:"",validK(k)?"Entered for this dashboard session":"Not confirmed"],
+ ["summary","","Mapped resources",RES.length,""],
+ ["summary","","Localities represented",LOCS.length,""],
+ ...catCounts().map(c=>["category","",c.category,c.count,""]),
+ ...youthRows(k).map(y=>["youth",y.locality,"Aggregated youth count",y.count??"",y.status]),
+ ...gapRows().map(g=>["gap",g.locality,g.gap,g.detail,""]),
+ ...RES.map(r=>["resource",r.locality,r.name,r.category,r.hours||"Hours missing"])];
+ return rows.map(r=>r.map(q).join(",")).join("\r\n");}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+let k=null,filter="All";
+const table=(head,rows)=>"<table><tr>"+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("")+"</table>";
+const bars=items=>{const max=Math.max(1,...items.map(i=>i[1]));return items.map(([l,n])=>`<div class="bar"><span>${l}</span><span><i style="width:${n/max*100}%"></i></span><b>${n}</b></div>`).join("")};
+function render(){
+ const y=youthRows(k),shown=y.filter(r=>r.count!==null),g=gapRows();
+ $("kmsg").textContent=validK(k)?`Applied: counts below ${k} are hidden. Use only a value that staff have agreed.`:"Threshold not defined. Ask staff to confirm the minimum group size. All locality youth counts are hidden until then.";
+ $("stats").innerHTML=[["Mapped resources",RES.length],["Localities",LOCS.length],["Youth counts shown",shown.length+" of "+LOCS.length],["Gaps listed",g.length]].map(s=>`<div><b>${s[1]}</b>${s[0]}</div>`).join("");
+ $("chart").innerHTML=bars(catCounts().map(c=>[c.category,c.count]));
+ $("ychart").innerHTML=shown.length?bars(shown.map(r=>[r.locality,r.count])):"<p class=\"sub\">No youth chart yet. It appears when counts meet a staff-agreed minimum group size.</p>";
+ $("youth").innerHTML=table(["Locality","Youth","Status"],y.map(r=>[r.locality,r.count??"Hidden or unavailable",r.status]));
+ $("gaps").innerHTML=table(["Locality","Gap","Detail"],g.map(r=>[r.locality,r.gap,r.detail]));
+ $("records").innerHTML=table(["ID","Resource","Category","Locality","Hours"],RES.filter(r=>filter==="All"||r.category===filter).map(r=>[r.id,r.name,r.category,r.locality,r.hours||"Missing"]));
+ $("filters").innerHTML=["All",...CATS].map(c=>`<button aria-pressed="${c===filter}" data-c="${c}">${c}</button>`).join("");
+}
+$("apply").onclick=()=>{const v=Number($("k").value);if(!validK(v)){k=null;render();$("kmsg").textContent="Enter a whole number of 2 or more, as agreed by staff. Youth counts stay hidden.";return}k=v;render()};
+$("clear").onclick=()=>{k=null;$("k").value="";render()};
+$("filters").onclick=e=>{if(e.target.dataset.c){filter=e.target.dataset.c;render()}};
+let saver=null;
+if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>saver=d).catch(()=>{});
+$("dl").onclick=async()=>{const filename="bagepalli-simulated-summary.csv",data="\ufeff"+buildCSV(k);
+ try{
+  if(saver)await saver.save({filename,data});
+  else{
+   const blob=new Blob([data],{type:"text/csv;charset=utf-8;"});
+   const url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  $("dlmsg").textContent="CSV download was triggered. Open bagepalli-simulated-summary.csv and check the exported rows.";
+ }catch(e){$("dlmsg").textContent="CSV download failed. Please try again or use a desktop browser."}};
+function csvHasRow(csv,row){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return csv.includes(row.map(q).join(","));}
+$("test").onclick=()=>{
+ const csv=buildCSV(k),y=youthRows(k),cats=catCounts(),gaps=gapRows();
+ const personalDataPattern=/\b\d{10}\b|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|\b(?:Aadhaar|Aadhar)\b/i;
+ const resourceRowsMatch=RES.every(r=>csvHasRow(csv,["resource",r.locality,r.name,r.category,r.hours||"Hours missing"]));
+ const gapRowsMatch=gaps.every(g=>csvHasRow(csv,["gap",g.locality,g.gap,g.detail,""]));
+ const youthRowsMatch=y.every(r=>csvHasRow(csv,["youth",r.locality,"Aggregated youth count",r.count??"",r.status]));
+ const tests=[
+ ["Resource total equals sum of category totals",cats.reduce((s,c)=>s+c.count,0)===RES.length],
+ ["Youth counts remain hidden until a valid threshold is entered",validK(k)?y.every(r=>r.count===null||r.count>=k):y.every(r=>r.count===null)],
+ ["Small-group suppression rule is followed",validK(k)?y.every(r=>r.count===null||r.count>=k):true],
+ ["Missing resource and data gaps are listed",gaps.length>0],
+ ["Export contains no phone, email or Aadhaar patterns",!personalDataPattern.test(csv)],
+ ["Export includes all mapped resource records",resourceRowsMatch],
+ ["Export youth rows match the dashboard",youthRowsMatch],
+ ["Export category totals match the dashboard",cats.every(c=>csvHasRow(csv,["category","",c.category,c.count,""]))],
+ ["Export gap rows match the gap table",gapRowsMatch],
+ ["Export clearly labels the data as simulated",csv.includes("SIMULATED DATA - not field-verified")]
+ ];
+ const passed=tests.filter(t=>t[1]).length,failed=tests.length-passed;
+ $("results").innerHTML=table(["Prototype check","Result"],tests.map(r=>[r[0],r[1]?'<span class="test-pass">PASS</span>':'<span class="test-fail">FAIL</span>']));
+ $("testSummary").textContent=`${passed} of ${tests.length} checks passed. ${failed?failed+" check(s) need attention.":"All automated checks passed for the current simulated dataset."} Note: a successful download still needs to be opened and visually checked in a spreadsheet application.`;
+};
+$("clearTests").onclick=()=>{$("results").innerHTML="";$("testSummary").textContent="Testing results cleared."};
+render();
+</script>
+</body>
+</html>
